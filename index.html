@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="糖尿病健康卡牌遊戲 - 扮演血糖勇者，回答糖尿病控制知識，擊敗血糖怪獸！">
+  <title>血糖勇者大冒險 - 糖尿病健康卡牌遊戲</title>
+  <!-- Google Fonts: Outfit & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <div id="game-container">
+    
+    <!-- ================= 背景裝飾 ================= -->
+    <div class="bg-decorations">
+      <div class="bubble bubble-1"></div>
+      <div class="bubble bubble-2"></div>
+      <div class="bubble bubble-3"></div>
+    </div>
+
+    <!-- ================= 1. 開始畫面 (Lobby) ================= -->
+    <section id="start-screen" class="screen active">
+      <div class="logo-area">
+        <div class="logo-badge">HEALTH GAME</div>
+        <h1>血糖勇者<span>大冒險</span></h1>
+        <p class="subtitle">學習控糖知識 • 擊退血糖怪獸</p>
+      </div>
+
+      <div class="lobby-illustration">
+        <!-- 簡化的 Q 版勇者與怪獸對峙插圖 (SVG) -->
+        <svg viewBox="0 0 400 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- 勇者 (左) -->
+          <g transform="translate(100, 110)">
+            <circle cx="0" cy="-20" r="30" fill="#2ecc71" />
+            <circle cx="-10" cy="-25" r="4" fill="#2c3e50" />
+            <circle cx="10" cy="-25" r="4" fill="#2c3e50" />
+            <path d="M -8 -10 Q 0 -3 8 -10" stroke="#2c3e50" stroke-width="3" fill="none" />
+            <path d="M -25 10 L 25 10 L 15 40 L -15 40 Z" fill="#27ae60" />
+            <!-- 劍 -->
+            <path d="M 25 -5 L 45 -25 L 50 -20 L 30 0 Z" fill="#bdc3c7" />
+            <path d="M 22 -8 L 28 -2" stroke="#d35400" stroke-width="4" />
+          </g>
+          <!-- VS 標誌 -->
+          <text x="200" y="110" font-family="'Outfit', sans-serif" font-weight="900" font-size="36" fill="#e74c3c" text-anchor="middle" dominant-baseline="middle">VS</text>
+          <!-- 怪獸 (右) -->
+          <g transform="translate(300, 110)">
+            <rect x="-35" y="-50" width="70" height="70" rx="15" fill="#e74c3c" />
+            <circle cx="-15" cy="-25" r="6" fill="#fff" />
+            <circle cx="-15" cy="-25" r="3" fill="#000" />
+            <circle cx="15" cy="-25" r="6" fill="#fff" />
+            <circle cx="15" cy="-25" r="3" fill="#000" />
+            <path d="M -15 -5 Q 0 10 15 -5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" />
+            <!-- 糖果裝飾 -->
+            <circle cx="0" cy="30" r="10" fill="#f1c40f" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="lobby-form">
+        <div class="form-group">
+          <label for="player-name-input">🛡️ 請輸入冒險者姓名：</label>
+          <input type="text" id="player-name-input" maxlength="8" placeholder="血糖勇者" value="血糖勇者">
+        </div>
+        <div class="character-select-label">🧙‍♂️ 選擇你的冒險角色：</div>
+        <div class="character-select-grid">
+          <div class="char-option active" data-char="1">
+            <div class="char-icon" id="preview-hero"></div>
+            <div class="char-label">勇者</div>
+          </div>
+          <div class="char-option" data-char="2">
+            <div class="char-icon" id="preview-elf"></div>
+            <div class="char-label">精靈</div>
+          </div>
+          <div class="char-option" data-char="3">
+            <div class="char-icon" id="preview-archer"></div>
+            <div class="char-label">弓箭手</div>
+          </div>
+          <div class="char-option" data-char="4">
+            <div class="char-icon" id="preview-mage"></div>
+            <div class="char-label">魔法師</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary btn-large pulse">開始冒險</button>
+    </section>
+
+    <!-- ================= 2. 戰鬥畫面 (Battle) ================= -->
+    <section id="battle-screen" class="screen">
+      
+      <!-- 頂部資訊欄 -->
+      <header class="game-header">
+        <div class="hud-item hearts-hud">
+          <span class="hud-icon">❤️</span>
+          <div class="hearts-container" id="hearts-container">
+            <!-- 由 JS 動態生成愛心 -->
+          </div>
+        </div>
+        <div class="hud-item stage-hud">
+          <span class="stage-badge" id="stage-badge">關卡 1 / 5</span>
+        </div>
+        <button id="btn-sound" class="btn btn-secondary btn-sm">🔊 音效: 開</button>
+        <button id="btn-restart" class="btn btn-secondary btn-sm">重新開始</button>
+      </header>
+
+      <!-- 戰鬥舞台 (勇者 VS 怪獸) -->
+      <div class="battle-arena">
+        
+        <!-- 勇者區域 -->
+        <div class="character-box player-box" id="player-character">
+          <div class="character-sprite" id="hero-sprite">
+            <!-- 由 JS 動態生成 SVG 勇者 -->
+          </div>
+          <div class="character-name">血糖勇者</div>
+          <div class="combo-badge" id="combo-badge">Combo x0</div>
+        </div>
+
+        <!-- 戰鬥特效層 (浮動數字、刀光等) -->
+        <div class="effect-layer" id="effect-layer"></div>
+
+        <!-- 怪獸區域 -->
+        <div class="character-box monster-box" id="monster-character">
+          <div class="monster-badge" id="monster-level-name">含糖飲料怪</div>
+          <div class="character-sprite" id="monster-sprite">
+            <!-- 由 JS 動態生成 SVG 怪獸 -->
+          </div>
+          <!-- 怪獸血條 -->
+          <div class="hp-bar-wrapper">
+            <div class="hp-bar" id="monster-hp-bar" style="width: 100%;"></div>
+            <div class="hp-text" id="monster-hp-text">100 / 100</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 問題看板區域 -->
+      <div class="question-board" id="question-board">
+        <div class="board-header">📖 請找出對應的卡牌：</div>
+        <div class="question-text" id="question-text">載入中...</div>
+      </div>
+
+      <!-- 手牌卡牌區域 -->
+      <div class="cards-area-wrapper">
+        <div class="cards-container" id="cards-container">
+          <!-- 由 JS 動態發牌 -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 3. 結算畫面 (Result / Victory) ================= -->
+    <section id="result-screen" class="screen">
+      <div class="result-card">
+        <div class="trophy-badge">🏆</div>
+        <h2 id="result-title">榮耀時刻！</h2>
+        <p class="result-desc" id="result-desc">你成功消滅了所有的血糖怪獸！</p>
+        
+        <!-- 稱號證書 -->
+        <div class="certificate">
+          <div class="cert-border">
+            <div class="cert-title">血糖勇者證書</div>
+            <div class="cert-name">授予勇者：<span id="cert-player-name">冒險者</span></div>
+            <p>在血糖大冒險中展現卓越的健康控糖知識，成功擊敗五大血糖怪獸，特頒此稱號：</p>
+            <div class="cert-honor" id="cert-honor">✨ 血糖勇者 ✨</div>
+            <div class="cert-stats">
+              <div>答對題數：<span id="stat-correct">0</span> 題</div>
+              <div>答錯次數：<span id="stat-wrong">0</span> 次</div>
+            </div>
+            <div class="cert-stamp">糖控會印</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-large">再次挑戰</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="game.js?v=3"></script>
+</body>
+</html>

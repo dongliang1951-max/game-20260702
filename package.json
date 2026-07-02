@@ -1,0 +1,13 @@
+{
+  "name": "diabetes-health-card-game",
+  "version": "1.0.0",
+  "description": "糖尿病健康卡牌遊戲 - 血糖勇者大冒險",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
